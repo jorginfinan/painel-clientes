@@ -53,6 +53,19 @@ Pode rodar de novo (upsert).
 3. Em **Environment Variables**, adicione as 3 chaves do `.env.local`.
 4. **Deploy**. Cada `git push` publica de novo automaticamente.
 
+## 6. Integração com a Central de Atendimento (WhatsApp)
+
+A Central consulta a situação do cliente pelo telefone de quem está escrevendo (o assistente responde parcelas,
+vencimentos e pagamentos) e manda sozinha os lembretes do dia (a mesma fila de `/admin/lembretes`).
+
+1. Na Central: **Empresa → Sistema financeiro** → endereço `https://painel-clientes-ruddy.vercel.app` → **Gerar chave**.
+2. Na Vercel: **Environment Variables** → `CENTRAL_TOKEN` = a chave → **Redeploy**.
+3. Na Central: **Testar conexão**.
+
+Rotas (`app/api/central/`, protegidas pela chave; o `proxy.ts` deixa passar sem login):
+`GET /api/central/cliente?telefone=`, `GET /api/central/lembretes`, `POST /api/central/lembretes/enviado`.
+O lembrete que a Central manda fica marcado igual ao do botão do WhatsApp (não repete no dia).
+
 ## Segurança
 
 - `SUPABASE_SERVICE_ROLE_KEY` só é usada no servidor (`lib/supabase/server.ts`). Nunca vai

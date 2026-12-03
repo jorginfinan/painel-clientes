@@ -119,6 +119,17 @@ export async function removerTelefone(usuarioId: string, tel: string): Promise<v
   await sb().from("telefones").delete().eq("usuario_id", usuarioId).eq("telefone", tel);
 }
 
+/** O cliente dono de um destes telefones (as formas do mesmo número; ver variacoesTelefone em lib/central.ts). */
+export async function buscarClientePorTelefone(formas: string[]): Promise<Usuario | undefined> {
+  if (formas.length === 0) return undefined;
+  const tels = must(
+    await sb().from("telefones").select("usuario_id").in("telefone", formas).limit(1)
+  ) as { usuario_id: string }[];
+  if (tels.length === 0) return undefined;
+  const u = await getUsuarioById(tels[0].usuario_id);
+  return u?.role === "cliente" ? u : undefined;
+}
+
 // ---------------------------- Sistemas --------------------------------------
 
 export async function listSistemas(): Promise<Sistema[]> {

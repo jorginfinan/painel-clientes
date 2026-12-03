@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Renova a sessão do Supabase a cada request e protege rotas privadas.
 export default async function proxy(request: NextRequest) {
+  // A Central de Atendimento entra com a chave dela (lib/central.ts), não com login.
+  if (request.nextUrl.pathname.startsWith("/api/central/")) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
